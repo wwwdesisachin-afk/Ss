@@ -8,10 +8,12 @@ from discord.ext import commands
 sys.path.insert(0, os.path.dirname(__file__))
 
 from game import GameState
-from views import active_games, user_active_games, AcceptDeclineView, cleanup_game, _banner_file
-from embeds import build_playing_xi_embed, build_match_start_embed
-from data import SAMPLE_TEAMS, VENUES, UMPIRES
+from views import active_games, user_active_games, AcceptDeclineView, cleanup_game, _banner_file, BuildXIView
+from embeds import build_playing_xi_embed, build_match_start_embed, build_cards_embed, build_myxi_embed
+from data import VENUES, UMPIRES
+from players import get_debut_pack, validate_xi, build_team_dict
 from emoji_sync import sync_emojis
+import user_data as ud
 
 TOKEN = os.environ.get("DISCORD_TOKEN", "")
 
@@ -21,25 +23,124 @@ intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 
-def assign_teams(challenger: discord.Member, opponent: discord.Member):
-    team_names = list(SAMPLE_TEAMS.keys())
-    random.shuffle(team_names)
-    t1 = SAMPLE_TEAMS[team_names[0]]
-    t2 = SAMPLE_TEAMS[team_names[1]]
-    return t1, t2
-
-
 @bot.event
 async def on_ready():
     print(f"[CricketBot] Logged in as {bot.user} ({bot.user.id})")
-    print(f"[CricketBot] Ready! Use !cs start @user <overs>")
+    print(f"[CricketBot] Ready! Use !cs debut to get your starter pack")
     await sync_emojis(bot)
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# !cs group
+# ──────────────────────────────────────────────────────────────────────────────
+
 @bot.group(name="cs", invoke_without_command=True)
 async def cs(ctx: commands.Context):
-    await ctx.send("Usage: `!cs start @user <overs>`")
+    await ctx.send(
+        "**Cricket Star Commands**\n"
+        "`!cs debut` — get your starter pack (once only)\n"
+        "`!myxi` — view your cards and current XI\n"
+        "`!addxi` — build your Playing XI from your cards\n"
+        "`!cs start @user <overs>` — challenge someone to a match\n"
+        "`!cs cancel` — cancel the active match\n"
+        "`!cs score` — show current scoreboard\n"
+        "`!cs xi` — show your XI during a match"
+    )
 
+
+@cs.command(name="debut")
+async def cs_debut(ctx: commands.Context):
+    """One-time starter pack: 4 bat, 1 WK, 2 AR, 3 bowl."""
+    if ud.has_debuted(ctx.author.id):
+        await ctx.send(
+            f"❌ **{ctx.author.display_name}**, you've already received your debut pack!\n"
+            f"Use `!myxi` to view your cards or `!addxi` to set up your XI."
+        )
+        return
+
+    cards = get_debut_pack()
+    ud.save_debut(ctx.author.id, cards)
+
+    embed = build_cards_embed(ctx.author, cards)
+    embed.title = f"🎉 Welcome to Cricket Star, {ctx.author.display_name}!"
+    embed.description = (
+        "Here's your **debut pack** — 10 cards to build your Playing XI!\n\n"
+        "Use `!addxi` to select your XI from these cards before challenging anyone."
+    )
+    await ctx.send(embed=embed)
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# !myxi  (top-level command)
+# ──────────────────────────────────────────────────────────────────────────────
+
+@bot.command(name="myxi")
+async def myxi(ctx: commands.Context):
+    """Show all your cards and your current XI."""
+    cards = ud.get_cards(ctx.author.id)
+    xi = ud.get_xi(ctx.author.id)
+
+    if not cards:
+        await ctx.send(
+            f"❌ **{ctx.author.display_name}**, you have no cards yet!\n"
+            f"Use `!cs debut` to get your free starter pack."
+        )
+        return
+
+    cards_embed = build_cards_embed(ctx.author, cards)
+    xi_embed = build_myxi_embed(ctx.author, xi)
+    await ctx.send(embeds=[cards_embed, xi_embed])
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# !addxi  (top-level command)
+# ──────────────────────────────────────────────────────────────────────────────
+
+@bot.command(name="addxi")
+async def addxi(ctx: commands.Context):
+    """Build your Playing XI from your cards."""
+    cards = ud.get_cards(ctx.author.id)
+
+    if not cards:
+        await ctx.send(
+            f"❌ **{ctx.author.display_name}**, you have no cards yet!\n"
+            f"Use `!cs debut` to get your free starter pack first."
+        )
+        return
+
+    # Check we have enough of each role to form a valid XI
+    from players import count_by_role
+    counts = count_by_role(cards)
+    missing = []
+    if counts["Batter"] < 3:
+        missing.append(f"batsmen (have {counts['Batter']}, need 3)")
+    if counts["WK"] < 1:
+        missing.append("a wicket-keeper")
+    if counts["All-Rounder"] < 2:
+        missing.append(f"all-rounders (have {counts['All-Rounder']}, need 2)")
+    if counts["Bowler"] < 3:
+        missing.append(f"bowlers (have {counts['Bowler']}, need 3)")
+    if missing:
+        await ctx.send(
+            f"❌ **Not enough cards to build an XI.** You are missing: {', '.join(missing)}."
+        )
+        return
+
+    view = BuildXIView(ctx.author.id, cards)
+    await ctx.send(
+        content=(
+            f"**📋 Build your Playing XI, {ctx.author.display_name}!**\n"
+            f"Select players from each role using the dropdowns below.\n"
+            f"Minimum: **3 Batsmen · 1 WK · 2 All-Rounders · 3 Bowlers** (total ≥ 10)\n"
+            f"Click **✅ Save XI** when done."
+        ),
+        view=view,
+    )
+
+
+# ──────────────────────────────────────────────────────────────────────────────
+# !cs start
+# ──────────────────────────────────────────────────────────────────────────────
 
 @cs.command(name="start")
 async def cs_start(ctx: commands.Context, opponent: discord.Member, overs: int = 20):
@@ -60,26 +161,48 @@ async def cs_start(ctx: commands.Context, opponent: discord.Member, overs: int =
         return
 
     if ctx.author.id in user_active_games:
-        other_channel_id = user_active_games[ctx.author.id]
+        other_ch = user_active_games[ctx.author.id]
         await ctx.send(
-            f"You already have an active match going! "
-            f"Finish or cancel it first (`!cs cancel` in <#{other_channel_id}>)."
+            f"You already have an active match! "
+            f"Finish or cancel it first (`!cs cancel` in <#{other_ch}>)."
         )
         return
 
     if opponent.id in user_active_games:
-        other_channel_id = user_active_games[opponent.id]
+        other_ch = user_active_games[opponent.id]
         await ctx.send(
-            f"**{opponent.display_name}** is already in an active match in <#{other_channel_id}>."
+            f"**{opponent.display_name}** is already in an active match in <#{other_ch}>."
         )
         return
 
-    game = GameState(ctx.author, opponent, overs)
+    # ── Verify both players have a valid XI ──────────────────────────────
+    ch_xi = ud.get_xi(ctx.author.id)
+    op_xi = ud.get_xi(opponent.id)
 
-    t1, t2 = assign_teams(ctx.author, opponent)
+    ch_err = validate_xi(ch_xi) if ch_xi else "No XI set"
+    op_err = validate_xi(op_xi) if op_xi else "No XI set"
+
+    if ch_err:
+        await ctx.send(
+            f"❌ **{ctx.author.display_name}**, your XI is not ready: *{ch_err}*\n"
+            f"Use `!addxi` to build your Playing XI first."
+        )
+        return
+
+    if op_err:
+        await ctx.send(
+            f"❌ **{opponent.display_name}** doesn't have a valid XI yet (*{op_err}*).\n"
+            f"They need to use `!addxi` before they can play."
+        )
+        return
+
+    # ── Build team dicts from personal XIs ──────────────────────────────
+    t1 = build_team_dict(ctx.author.display_name, ch_xi)
+    t2 = build_team_dict(opponent.display_name, op_xi)
+
+    game = GameState(ctx.author, opponent, overs)
     game.teams[ctx.author.id] = t1
     game.teams[opponent.id] = t2
-
     game.venue = random.choice(VENUES)
     game.umpire = random.choice(UMPIRES)
 
@@ -88,17 +211,20 @@ async def cs_start(ctx: commands.Context, opponent: discord.Member, overs: int =
     user_active_games[opponent.id] = ctx.channel.id
 
     match_embed = build_match_start_embed(game, t1, t2, found=False)
-
     view = AcceptDeclineView(game, ctx.channel.id)
     banner = _banner_file()
     msg = await ctx.send(
-        content=f"⚠️ Statpadding with alt accounts or leaving games = ban",
+        content="⚠️ Statpadding with alt accounts or leaving games = ban",
         embed=match_embed,
         file=banner,
         view=view,
     )
     view.message = msg
 
+
+# ──────────────────────────────────────────────────────────────────────────────
+# !cs cancel / score / xi
+# ──────────────────────────────────────────────────────────────────────────────
 
 @cs.command(name="cancel")
 async def cs_cancel(ctx: commands.Context):
@@ -138,6 +264,10 @@ async def cs_xi(ctx: commands.Context):
         embed = build_playing_xi_embed(team)
         await ctx.send(embed=embed)
 
+
+# ──────────────────────────────────────────────────────────────────────────────
+# Error handler
+# ──────────────────────────────────────────────────────────────────────────────
 
 @bot.event
 async def on_command_error(ctx: commands.Context, error):

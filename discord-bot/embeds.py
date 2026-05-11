@@ -27,7 +27,100 @@ def _overs_display(legal_balls: int, total_overs: int) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Match Start embed  ("Waiting for match")
+# My Cards embed
+# ---------------------------------------------------------------------------
+
+def build_cards_embed(user: discord.Member, cards: list[dict]) -> discord.Embed:
+    embed = discord.Embed(
+        title=f"🃏 {user.display_name}'s Cards",
+        color=discord.Color.purple(),
+    )
+    if not cards:
+        embed.description = "You have no cards yet. Use `!cs debut` to get your starter pack!"
+        return embed
+
+    role_cfg = [
+        ("Batter",      "Batters 🏏"),
+        ("WK",          "WK 🧤"),
+        ("All-Rounder", "All-Rounders ⚡"),
+        ("Bowler",      "Bowlers 🎯"),
+    ]
+    for role, label in role_cfg:
+        players = [p for p in cards if p["role"] == role]
+        if not players:
+            continue
+        lines = []
+        for p in players:
+            flag = player_flag(p)
+            card = p.get("card", "🥈")
+            bowl_val = str(p["bowl"]) if p.get("bowling_type") else "—"
+            lines.append(
+                f"{card} **{p['name']}** | OVR:{p['ovr']} | BAT:{p['bat']} | BOWL:{bowl_val} | {flag}"
+            )
+        embed.add_field(name=f"{label} ({len(players)})", value="\n".join(lines), inline=False)
+
+    embed.set_footer(text=f"Total cards: {len(cards)} | Use !addxi to build your XI")
+    return embed
+
+
+# ---------------------------------------------------------------------------
+# My XI embed
+# ---------------------------------------------------------------------------
+
+def build_myxi_embed(user: discord.Member, xi: list[dict]) -> discord.Embed:
+    if not xi:
+        embed = discord.Embed(
+            title=f"📋 {user.display_name}'s Playing XI",
+            description="You haven't set your XI yet. Use `!addxi` to build it from your cards.",
+            color=discord.Color.orange(),
+        )
+        return embed
+
+    from players import count_by_role, validate_xi
+    total_ovr = round(sum(p["ovr"] for p in xi) / len(xi)) if xi else 0
+    countries = set(p["country"] for p in xi)
+    chem = max(50, 100 - (len(countries) - 1) * 8)
+    err = validate_xi(xi)
+
+    embed = discord.Embed(
+        title=f"📋 {user.display_name}'s Playing XI",
+        description=f"OVR: **{total_ovr}** • CHEM: **{chem}** {'✅ Ready' if not err else f'❌ {err}'}",
+        color=discord.Color.green() if not err else discord.Color.red(),
+    )
+    embed.add_field(
+        name="\u200b",
+        value="`Card | Player             | OVR | BAT | BOWL | Country`",
+        inline=False,
+    )
+
+    role_cfg = [
+        ("Batter",      "Batters 🏏"),
+        ("WK",          "WK 🧤"),
+        ("All-Rounder", "All-Rounders ⚡"),
+        ("Bowler",      "Bowlers 🎯"),
+    ]
+    for role, label in role_cfg:
+        players = [p for p in xi if p["role"] == role]
+        if not players:
+            continue
+        lines = []
+        for p in players:
+            flag = player_flag(p)
+            card = p.get("card", "🥈")
+            ball = _ball_icon(p)
+            bowl_val = str(p["bowl"]) if p.get("bowling_type") else " —"
+            name = f"{p['name'][:16]:<16}"
+            lines.append(
+                f"{card} | `{name}` | {p['ovr']} | {p['bat']} | {bowl_val:>3} | {ball} | {flag}"
+            )
+        embed.add_field(name=f"{label} ({len(players)})", value="\n".join(lines), inline=False)
+
+    embed.set_footer(text=f"{user.display_name} • Playing XI ({len(xi)} players)")
+    return embed
+
+
+# ---------------------------------------------------------------------------
+# Match Start embed
 # ---------------------------------------------------------------------------
 
 def build_match_start_embed(game: GameState, t1: dict, t2: dict, found: bool = False) -> discord.Embed:
@@ -60,22 +153,19 @@ def build_match_start_embed(game: GameState, t1: dict, t2: dict, found: bool = F
         )
     if found:
         embed.add_field(name="\u200b", value="✅  *Match Found*", inline=False)
-        embed.set_image(url="attachment://match_banner.png")
     else:
         embed.add_field(name="\u200b", value="⏳  *Waiting for match...*", inline=False)
-        embed.set_image(url="attachment://match_banner.png")
+    embed.set_image(url="attachment://match_banner.png")
     return embed
 
 
 # ---------------------------------------------------------------------------
-# Match Info embed  (sent after accept — overs/rewards/bowler quota)
+# Match Info embed
 # ---------------------------------------------------------------------------
 
 def build_match_info_embed(game: GameState) -> discord.Embed:
     max_per_bowler = max(1, game.overs // 5)
-    embed = discord.Embed(
-        color=discord.Color.from_rgb(0, 180, 60),
-    )
+    embed = discord.Embed(color=discord.Color.from_rgb(0, 180, 60))
     embed.add_field(
         name=f"{game.overs} overs set",
         value=(
@@ -96,10 +186,7 @@ def build_match_info_embed(game: GameState) -> discord.Embed:
 # ---------------------------------------------------------------------------
 
 def build_timeout_embed(game: GameState) -> discord.Embed:
-    embed = discord.Embed(
-        title="Cricket Guru Match 🏏",
-        color=discord.Color.red(),
-    )
+    embed = discord.Embed(title="Cricket Guru Match 🏏", color=discord.Color.red())
     t1 = game.teams.get(game.challenger.id, {})
     t2 = game.teams.get(game.opponent.id, {})
     embed.add_field(
@@ -131,7 +218,7 @@ def build_timeout_embed(game: GameState) -> discord.Embed:
 
 
 # ---------------------------------------------------------------------------
-# Playing XI
+# Playing XI  (in-game, during match)
 # ---------------------------------------------------------------------------
 
 def build_playing_xi_embed(team: dict) -> discord.Embed:
@@ -146,14 +233,12 @@ def build_playing_xi_embed(team: dict) -> discord.Embed:
         value="`Card | Player             | OVR | BAT | BOWL | Country`",
         inline=False,
     )
-
     role_cfg = [
         ("Batter",      "Batters 🏏"),
         ("WK",          "WK 🧤🏆"),
         ("All-Rounder", "All-Rounders ⚡"),
         ("Bowler",      "Bowlers 🎯"),
     ]
-
     for role, label in role_cfg:
         players = [p for p in team["players"] if p["role"] == role]
         if not players:
@@ -170,7 +255,6 @@ def build_playing_xi_embed(team: dict) -> discord.Embed:
                 f"{card} | `{name}` | {p['ovr']} | {p['bat']} | {bowl_val:>3} | {ball} | {flag}"
             )
         embed.add_field(name=f"{label}  +{bonus}", value="\n".join(lines), inline=False)
-
     embed.set_footer(text=f"{team['name']} • Playing XI")
     return embed
 
@@ -252,7 +336,6 @@ def build_result_embed(game: GameState) -> discord.Embed:
     result_text = game.match_result()
     inn1_team = game.teams[game.bowling_user_id]
     inn2_team = game.teams[game.batting_user_id]
-
     embed = discord.Embed(
         title="🏏 MATCH RESULT",
         description=result_text,
