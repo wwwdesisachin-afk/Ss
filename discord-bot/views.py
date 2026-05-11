@@ -201,10 +201,10 @@ class BuildXIView(discord.ui.View):
         }
 
         roles = [
-            ("Batter",      "Batters 🏏",        3, None),
+            ("Batter",      "Batters 🏏",        4, None),
             ("WK",          "Wicket-Keepers 🧤",  1, None),
             ("All-Rounder", "All-Rounders ⚡",    2, None),
-            ("Bowler",      "Bowlers 🎯",         3, None),
+            ("Bowler",      "Bowlers 🎯",         4, None),
         ]
 
         for row_idx, (role, placeholder, min_v, _) in enumerate(roles):

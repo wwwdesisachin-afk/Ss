@@ -112,14 +112,14 @@ async def addxi(ctx: commands.Context):
     from players import count_by_role
     counts = count_by_role(cards)
     missing = []
-    if counts["Batter"] < 3:
-        missing.append(f"batsmen (have {counts['Batter']}, need 3)")
+    if counts["Batter"] < 4:
+        missing.append(f"batsmen (have {counts['Batter']}, need 4)")
     if counts["WK"] < 1:
         missing.append("a wicket-keeper")
     if counts["All-Rounder"] < 2:
         missing.append(f"all-rounders (have {counts['All-Rounder']}, need 2)")
-    if counts["Bowler"] < 3:
-        missing.append(f"bowlers (have {counts['Bowler']}, need 3)")
+    if counts["Bowler"] < 4:
+        missing.append(f"bowlers (have {counts['Bowler']}, need 4)")
     if missing:
         await ctx.send(
             f"❌ **Not enough cards to build an XI.** You are missing: {', '.join(missing)}."
@@ -131,7 +131,7 @@ async def addxi(ctx: commands.Context):
         content=(
             f"**📋 Build your Playing XI, {ctx.author.display_name}!**\n"
             f"Select players from each role using the dropdowns below.\n"
-            f"Minimum: **3 Batsmen · 1 WK · 2 All-Rounders · 3 Bowlers** (total ≥ 10)\n"
+            f"Required: **4 Batsmen · 1 WK · 2 All-Rounders · 4 Bowlers** = 11 players total\n"
             f"Click **✅ Save XI** when done."
         ),
         view=view,

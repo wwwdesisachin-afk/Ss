@@ -219,11 +219,11 @@ BOWLER_POOL = [
 
 
 def get_debut_pack() -> list[dict]:
-    """Return a fresh debut pack: 4 bat, 1 WK, 2 AR, 3 bowl (all unique)."""
+    """Return a fresh debut pack: 4 bat, 1 WK, 2 AR, 4 bowl = 11 cards."""
     batters     = random.sample(BATTER_POOL, 4)
     wks         = random.sample(WK_POOL, 1)
     allrounders = random.sample(ALLROUNDER_POOL, 2)
-    bowlers     = random.sample(BOWLER_POOL, 3)
+    bowlers     = random.sample(BOWLER_POOL, 4)
     return batters + wks + allrounders + bowlers
 
 
@@ -237,17 +237,19 @@ def count_by_role(players: list[dict]) -> dict:
 
 def validate_xi(players: list[dict]) -> str | None:
     """Return error string if XI is invalid, else None."""
-    if len(players) < 10:
-        return f"XI must have at least 10 players (you have {len(players)})."
+    if len(players) < 11:
+        return f"XI must have exactly 11 players (you have {len(players)})."
+    if len(players) > 11:
+        return f"XI must have exactly 11 players (you have {len(players)})."
     c = count_by_role(players)
-    if c["Batter"] < 3:
-        return f"Need at least 3 batsmen (you have {c['Batter']})."
+    if c["Batter"] < 4:
+        return f"Need at least 4 batsmen (you have {c['Batter']})."
     if c["WK"] < 1:
         return "Need at least 1 wicket-keeper."
     if c["All-Rounder"] < 2:
         return f"Need at least 2 all-rounders (you have {c['All-Rounder']})."
-    if c["Bowler"] < 3:
-        return f"Need at least 3 bowlers (you have {c['Bowler']})."
+    if c["Bowler"] < 4:
+        return f"Need at least 4 bowlers (you have {c['Bowler']})."
     return None
 
 
