@@ -33,8 +33,10 @@ def _overs_display(legal_balls: int, total_overs: int) -> str:
 def build_cards_embed(user: discord.Member, cards: list[dict]) -> discord.Embed:
     embed = discord.Embed(
         title=f"🃏 {user.display_name}'s Cards",
-        color=discord.Color.purple(),
+        color=discord.Color.from_rgb(255, 102, 0),
     )
+    embed.set_image(url="attachment://user_score_bat.jpg")
+
     if not cards:
         embed.description = "You have no cards yet. Use `!cs debut` to get your starter pack!"
         return embed
@@ -55,11 +57,11 @@ def build_cards_embed(user: discord.Member, cards: list[dict]) -> discord.Embed:
             card = p.get("card", "🥈")
             bowl_val = str(p["bowl"]) if p.get("bowling_type") else "—"
             lines.append(
-                f"{card} **{p['name']}** | OVR:{p['ovr']} | BAT:{p['bat']} | BOWL:{bowl_val} | {flag}"
+                f"{card} **{p['name']}** | OVR:`{p['ovr']}` | BAT:`{p['bat']}` | BOWL:`{bowl_val}` | {flag}"
             )
         embed.add_field(name=f"{label} ({len(players)})", value="\n".join(lines), inline=False)
 
-    embed.set_footer(text=f"Total cards: {len(cards)} | Use !addxi to build your XI")
+    embed.set_footer(text=f"CricStar • Total cards: {len(cards)} | Use !addxi to build your XI")
     return embed
 
 
@@ -74,6 +76,7 @@ def build_myxi_embed(user: discord.Member, xi: list[dict]) -> discord.Embed:
             description="You haven't set your XI yet. Use `!addxi` to build it from your cards.",
             color=discord.Color.orange(),
         )
+        embed.set_image(url="attachment://user_score_bowl.jpg")
         return embed
 
     from players import count_by_role, validate_xi
@@ -85,8 +88,9 @@ def build_myxi_embed(user: discord.Member, xi: list[dict]) -> discord.Embed:
     embed = discord.Embed(
         title=f"📋 {user.display_name}'s Playing XI",
         description=f"OVR: **{total_ovr}** • CHEM: **{chem}** {'✅ Ready' if not err else f'❌ {err}'}",
-        color=discord.Color.green() if not err else discord.Color.red(),
+        color=discord.Color.from_rgb(255, 102, 0) if not err else discord.Color.red(),
     )
+    embed.set_image(url="attachment://user_score_bowl.jpg")
     embed.add_field(
         name="\u200b",
         value="`Card | Player             | OVR | BAT | BOWL | Country`",

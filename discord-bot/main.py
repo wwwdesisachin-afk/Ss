@@ -15,6 +15,10 @@ from players import get_debut_pack, validate_xi, build_team_dict
 from emoji_sync import sync_emojis
 import user_data as ud
 
+_BOT_DIR = os.path.dirname(__file__)
+BAT_BANNER = os.path.join(_BOT_DIR, "user_score_bat.jpg")
+BOWL_BANNER = os.path.join(_BOT_DIR, "user_score_bowl.jpg")
+
 TOKEN = os.environ.get("DISCORD_TOKEN", "")
 
 intents = discord.Intents.default()
@@ -64,10 +68,13 @@ async def cs_debut(ctx: commands.Context):
     embed = build_cards_embed(ctx.author, cards)
     embed.title = f"🎉 Welcome to Cricket Star, {ctx.author.display_name}!"
     embed.description = (
-        "Here's your **debut pack** — 10 cards to build your Playing XI!\n\n"
+        "Here's your **debut pack** — 11 cards to build your Playing XI!\n\n"
         "Use `!addxi` to select your XI from these cards before challenging anyone."
     )
-    await ctx.send(embed=embed)
+    await ctx.send(
+        embed=embed,
+        file=discord.File(BAT_BANNER, filename="user_score_bat.jpg"),
+    )
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -89,7 +96,15 @@ async def myxi(ctx: commands.Context):
 
     cards_embed = build_cards_embed(ctx.author, cards)
     xi_embed = build_myxi_embed(ctx.author, xi)
-    await ctx.send(embeds=[cards_embed, xi_embed])
+
+    await ctx.send(
+        embed=cards_embed,
+        file=discord.File(BAT_BANNER, filename="user_score_bat.jpg"),
+    )
+    await ctx.send(
+        embed=xi_embed,
+        file=discord.File(BOWL_BANNER, filename="user_score_bowl.jpg"),
+    )
 
 
 # ──────────────────────────────────────────────────────────────────────────────
