@@ -8,7 +8,7 @@ from discord.ext import commands
 sys.path.insert(0, os.path.dirname(__file__))
 
 from game import GameState
-from views import active_games, user_active_games, AcceptDeclineView, cleanup_game
+from views import active_games, user_active_games, AcceptDeclineView, cleanup_game, _banner_file
 from embeds import build_playing_xi_embed, build_match_start_embed
 from data import SAMPLE_TEAMS, VENUES, UMPIRES
 from emoji_sync import sync_emojis
@@ -43,7 +43,6 @@ async def cs(ctx: commands.Context):
 
 @cs.command(name="start")
 async def cs_start(ctx: commands.Context, opponent: discord.Member, overs: int = 20):
-    # One active game per channel
     if ctx.channel.id in active_games:
         await ctx.send("A match is already in progress in this channel!")
         return
@@ -60,7 +59,6 @@ async def cs_start(ctx: commands.Context, opponent: discord.Member, overs: int =
         await ctx.send("Overs must be between 1 and 50.")
         return
 
-    # One active game per user across the entire bot
     if ctx.author.id in user_active_games:
         other_channel_id = user_active_games[ctx.author.id]
         await ctx.send(
@@ -82,26 +80,23 @@ async def cs_start(ctx: commands.Context, opponent: discord.Member, overs: int =
     game.teams[ctx.author.id] = t1
     game.teams[opponent.id] = t2
 
-    # Assign random venue and umpire
     game.venue = random.choice(VENUES)
     game.umpire = random.choice(UMPIRES)
 
-    # Register game in both dicts
     active_games[ctx.channel.id] = game
     user_active_games[ctx.author.id] = ctx.channel.id
     user_active_games[opponent.id] = ctx.channel.id
 
-    embed1 = build_playing_xi_embed(t1)
-    embed2 = build_playing_xi_embed(t2)
-    match_embed = build_match_start_embed(game, t1, t2)
+    match_embed = build_match_start_embed(game, t1, t2, found=False)
 
     view = AcceptDeclineView(game, ctx.channel.id)
+    banner = _banner_file()
     msg = await ctx.send(
-        content=f"{opponent.mention} — accept or decline?",
-        embeds=[match_embed, embed1, embed2],
+        content=f"⚠️ Statpadding with alt accounts or leaving games = ban",
+        embed=match_embed,
+        file=banner,
         view=view,
     )
-    game.game_message = msg
     view.message = msg
 
 

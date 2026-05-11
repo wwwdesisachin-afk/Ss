@@ -27,18 +27,18 @@ def _overs_display(legal_balls: int, total_overs: int) -> str:
 
 
 # ---------------------------------------------------------------------------
-# Match Start embed
+# Match Start embed  ("Waiting for match")
 # ---------------------------------------------------------------------------
 
-def build_match_start_embed(game: GameState, t1: dict, t2: dict) -> discord.Embed:
+def build_match_start_embed(game: GameState, t1: dict, t2: dict, found: bool = False) -> discord.Embed:
     embed = discord.Embed(
         title="Cricket Guru Match 🏏",
-        color=discord.Color.from_rgb(30, 100, 200),
+        color=discord.Color.from_rgb(0, 200, 80) if found else discord.Color.from_rgb(30, 100, 200),
     )
     embed.add_field(
         name="\u200b",
         value=(
-            f"**{game.challenger.display_name}** VS **{game.opponent.display_name}**\n"
+            f"**{game.challenger.display_name}** vs **{game.opponent.display_name}**\n"
             f"OVR: **{t1['ovr']}** | OVR: **{t2['ovr']}**"
         ),
         inline=False,
@@ -50,29 +50,62 @@ def build_match_start_embed(game: GameState, t1: dict, t2: dict) -> discord.Embe
         embed.add_field(
             name="\u200b",
             value=(
-                f"{pitch_icon} : {v['pitch']}\n"
-                f"{weather_icon} : {v['weather']}\n"
-                f"🌡️ : {v['temp']}°C\n"
-                f"🧑‍⚖️ : {game.umpire}\n"
-                f"🏟️ : {v['name']}"
+                f"{pitch_icon} **: {v['pitch']}**\n"
+                f"{weather_icon} **: {v['weather']}**\n"
+                f"🌡️ **: {v['temp']}°C**\n"
+                f"🎩 **: {game.umpire}**\n"
+                f"🏟️ **: {v['name']}**"
             ),
             inline=False,
         )
-    embed.set_footer(text=f"{game.overs}-over match  •  Waiting for opponent…  (30s to respond)")
+    if found:
+        embed.add_field(name="\u200b", value="✅  *Match Found*", inline=False)
+        embed.set_image(url="attachment://match_banner.png")
+    else:
+        embed.add_field(name="\u200b", value="⏳  *Waiting for match...*", inline=False)
+        embed.set_image(url="attachment://match_banner.png")
     return embed
 
+
+# ---------------------------------------------------------------------------
+# Match Info embed  (sent after accept — overs/rewards/bowler quota)
+# ---------------------------------------------------------------------------
+
+def build_match_info_embed(game: GameState) -> discord.Embed:
+    max_per_bowler = max(1, game.overs // 5)
+    embed = discord.Embed(
+        color=discord.Color.from_rgb(0, 180, 60),
+    )
+    embed.add_field(
+        name=f"{game.overs} overs set",
+        value=(
+            f"*Note : All matches have 10 wickets a side*\n\n"
+            f"**Match rewards**\n"
+            f"Winner: 800 🪙 & Loser : 400 🪙\n\n"
+            f"**Overs per bowler**\n"
+            f"Maximum {max_per_bowler} over(s) per bowler\n\n"
+            f"Toss coming up"
+        ),
+        inline=False,
+    )
+    return embed
+
+
+# ---------------------------------------------------------------------------
+# Timeout embed
+# ---------------------------------------------------------------------------
 
 def build_timeout_embed(game: GameState) -> discord.Embed:
     embed = discord.Embed(
         title="Cricket Guru Match 🏏",
-        color=discord.Color.from_rgb(30, 100, 200),
+        color=discord.Color.red(),
     )
     t1 = game.teams.get(game.challenger.id, {})
     t2 = game.teams.get(game.opponent.id, {})
     embed.add_field(
         name="\u200b",
         value=(
-            f"**{game.challenger.display_name}** VS **{game.opponent.display_name}**\n"
+            f"**{game.challenger.display_name}** vs **{game.opponent.display_name}**\n"
             f"OVR: **{t1.get('ovr', '??')}** | OVR: **{t2.get('ovr', '??')}**"
         ),
         inline=False,
@@ -84,19 +117,15 @@ def build_timeout_embed(game: GameState) -> discord.Embed:
         embed.add_field(
             name="\u200b",
             value=(
-                f"{pitch_icon} : {v['pitch']}\n"
-                f"{weather_icon} : {v['weather']}\n"
-                f"🌡️ : {v['temp']}°C\n"
-                f"🧑‍⚖️ : {game.umpire}\n"
-                f"🏟️ : {v['name']}"
+                f"{pitch_icon} **: {v['pitch']}**\n"
+                f"{weather_icon} **: {v['weather']}**\n"
+                f"🌡️ **: {v['temp']}°C**\n"
+                f"🎩 **: {game.umpire}**\n"
+                f"🏟️ **: {v['name']}**"
             ),
             inline=False,
         )
-    embed.add_field(
-        name="\u200b",
-        value="❌  *Opponent unavailable*",
-        inline=False,
-    )
+    embed.add_field(name="\u200b", value="❌  *Opponent unavailable*", inline=False)
     embed.set_footer(text="Challenge expired — opponent did not respond within 30 seconds")
     return embed
 
@@ -120,7 +149,7 @@ def build_playing_xi_embed(team: dict) -> discord.Embed:
 
     role_cfg = [
         ("Batter",      "Batters 🏏"),
-        ("WK",          "WK 🧤"),
+        ("WK",          "WK 🧤🏆"),
         ("All-Rounder", "All-Rounders ⚡"),
         ("Bowler",      "Bowlers 🎯"),
     ]

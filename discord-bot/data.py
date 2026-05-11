@@ -3,15 +3,15 @@ TOSS_HEAD_EMOJI = "<:emoji_:1482453280679264319>"
 TOSS_TAIL_EMOJI = "<:emoji_:1482453206205464658>"
 
 TIMELINE_EMOJIS = {
-    "0":    "<:emoji_49:1483444731383119965>",
-    "1":    "<:emoji_46:1483442692192075957>",
-    "2":    "<:emoji_46:1483442723599155240>",
-    "3":    "<:emoji_47:1483442748802728178>",
-    "4":    "<a:aemoji_:1480816551996162048>",
-    "6":    "<a:emoji_16:1480816170067165274>",
-    "W":    "<:emoji_20:1480816418982330491>",
-    "NB":   "<:emoji_49:1483444755613614341>",
-    "NB+1": "<:emoji_56:1484027767774380102>",
+    "0":    "<:cs_dot:1503331248754659462>",
+    "1":    "<:cs_1run:1503331252349177936>",
+    "2":    "<:cs_2run:1503331255419277453>",
+    "3":    "<:cs_3run:1503331259248672848>",
+    "4":    "<a:cs_4run:1503331265456242781>",
+    "6":    "<a:cs_6run:1503331270258724904>",
+    "W":    "<:cs_wicket:1503331273752449045>",
+    "NB":   "<:cs_noball:1503331277095567534>",
+    "NB+1": "<:cs_noball1:1503331280631234581>",
     "Wd":   "⬜",
 }
 
@@ -21,13 +21,17 @@ BOWLING_TYPE_ICON = {
     "Leg Spin": "🔄",
 }
 
+# Delivery speeds (min, max) in kmph
 BALL_SPEEDS = {
-    "Fast":        (135, 150),
-    "Swing":       (120, 135),
-    "Yorker":      (138, 148),
-    "Bouncer":     (135, 150),
-    "Good Length": (125, 140),
-    "Full":        (126, 138),
+    "Inswing":     (120, 138),
+    "Outswing":    (118, 136),
+    "Slow":        (100, 118),
+    "Fast":        (138, 152),
+    "Bouncer":     (136, 152),
+    "Good":        (124, 140),
+    "Full":        (126, 140),
+    "Yorker":      (138, 150),
+    # Spin
     "Off Break":   (85, 98),
     "Doosra":      (88, 100),
     "Carrom Ball": (85, 96),
@@ -42,12 +46,15 @@ BALL_SPEEDS = {
 }
 
 BALL_DESCRIPTIONS = {
-    "Fast":        "fast delivery",
-    "Swing":       "swinging delivery",
+    "Inswing":     "full inswinging delivery",
+    "Outswing":    "outswinging good length delivery",
+    "Slow":        "slow delivery",
+    "Fast":        "quick bouncer",
+    "Bouncer":     "quick bouncer",
+    "Good":        "good length delivery",
+    "Full":        "full delivery",
     "Yorker":      "toe-crushing yorker",
-    "Bouncer":     "throat-high bouncer",
-    "Good Length": "good length delivery",
-    "Full":        "full-pitched delivery",
+    # Spin
     "Off Break":   "off-break",
     "Doosra":      "doosra",
     "Carrom Ball": "carrom ball",
@@ -62,17 +69,17 @@ BALL_DESCRIPTIONS = {
 }
 
 SHOT_DESCRIPTIONS = {
-    "Drive":        "drives",
-    "Pull":         "pulls",
-    "Cut":          "cuts",
-    "Sweep":        "sweeps",
-    "Lofted":       "lofts",
-    "Flick":        "flicks",
-    "Defend":       "defends",
-    "Reverse-Sweep":"reverse-sweeps",
+    "Drive":  "drove",
+    "Loft":   "lofted",
+    "Defend": "defended",
+    "Sweep":  "swept",
+    "Cut":    "cut",
+    "Leave":  "left",
+    "Pull":   "pulled",
+    "Scoop":  "scooped",
 }
 
-FAST_DELIVERIES     = ["Fast", "Swing", "Yorker", "Bouncer", "Good Length", "Full"]
+FAST_DELIVERIES     = ["Inswing", "Outswing", "Slow", "Fast", "Bouncer", "Good", "Full", "Yorker"]
 OFF_SPIN_DELIVERIES = ["Off Break", "Doosra", "Carrom Ball", "Arm Ball", "Top Spin"]
 LEG_SPIN_DELIVERIES = ["Drift Ball", "Leg Break", "Googly", "Flipper", "Top Spinner", "Slider"]
 
@@ -82,7 +89,7 @@ BOWLING_DELIVERIES = {
     "Leg Spin": LEG_SPIN_DELIVERIES,
 }
 
-BATTING_SHOTS = ["Drive", "Pull", "Cut", "Sweep", "Lofted", "Flick", "Defend", "Reverse-Sweep"]
+BATTING_SHOTS = ["Drive", "Loft", "Defend", "Sweep", "Cut", "Leave", "Pull", "Scoop"]
 
 COUNTRY_FLAGS = {
     "India":       "🇮🇳",
@@ -105,19 +112,21 @@ VENUES = [
     {"name": "Melbourne Cricket Ground", "city": "Melbourne",   "pitch": "Dry",       "weather": "Clear",   "temp": 27},
     {"name": "Lords Cricket Ground",     "city": "London",      "pitch": "Overcast",  "weather": "Cloudy",  "temp": 17},
     {"name": "The Oval",                 "city": "London",      "pitch": "Overcast",  "weather": "Cloudy",  "temp": 16},
-    {"name": "Headingley",               "city": "Leeds",       "pitch": "Green",     "weather": "Rainy",   "temp": 14},
+    {"name": "Headingley",               "city": "Leeds",       "pitch": "Grassy",    "weather": "Rainy",   "temp": 14},
     {"name": "Gaddafi Stadium",          "city": "Lahore",      "pitch": "Dry",       "weather": "Clear",   "temp": 35},
     {"name": "National Stadium",         "city": "Karachi",     "pitch": "Dry",       "weather": "Clear",   "temp": 36},
     {"name": "Newlands",                 "city": "Cape Town",   "pitch": "Bouncy",    "weather": "Windy",   "temp": 22},
     {"name": "SuperSport Park",          "city": "Centurion",   "pitch": "Bouncy",    "weather": "Clear",   "temp": 26},
     {"name": "Sinhalese Sports Club",    "city": "Colombo",     "pitch": "Spinning",  "weather": "Humid",   "temp": 31},
     {"name": "Shere Bangla Stadium",     "city": "Dhaka",       "pitch": "Spinning",  "weather": "Humid",   "temp": 30},
-    {"name": "Basin Reserve",            "city": "Wellington",  "pitch": "Green",     "weather": "Windy",   "temp": 15},
+    {"name": "Basin Reserve",            "city": "Wellington",  "pitch": "Grassy",    "weather": "Windy",   "temp": 15},
     {"name": "Gabba",                    "city": "Brisbane",    "pitch": "Bouncy",    "weather": "Clear",   "temp": 29},
     {"name": "SCG",                      "city": "Sydney",      "pitch": "Dry",       "weather": "Clear",   "temp": 26},
     {"name": "M. Chinnaswamy Stadium",   "city": "Bangalore",   "pitch": "Spinning",  "weather": "Clear",   "temp": 24},
     {"name": "Narendra Modi Stadium",    "city": "Ahmedabad",   "pitch": "Dry",       "weather": "Clear",   "temp": 33},
     {"name": "Arun Jaitley Stadium",     "city": "Delhi",       "pitch": "Dry",       "weather": "Hazy",    "temp": 31},
+    {"name": "Queen's Park Oval",        "city": "Trinidad",    "pitch": "Grassy",    "weather": "Partly Cloudy", "temp": 29},
+    {"name": "Kensington Oval",          "city": "Barbados",    "pitch": "Bouncy",    "weather": "Clear",   "temp": 30},
 ]
 
 UMPIRES = [
@@ -139,19 +148,22 @@ PITCH_EMOJI = {
     "Dry":      "🏜️",
     "Humid":    "💧",
     "Bouncy":   "⬆️",
+    "Grassy":   "🌿",
     "Green":    "🌿",
     "Overcast": "☁️",
     "Spinning": "🌀",
     "Hazy":     "🌫️",
+    "Partly Cloudy": "⛅",
 }
 
 WEATHER_EMOJI = {
-    "Clear":  "☀️",
-    "Cloudy": "⛅",
-    "Rainy":  "🌧️",
-    "Windy":  "💨",
-    "Humid":  "🌫️",
-    "Hazy":   "🌫️",
+    "Clear":          "☀️",
+    "Cloudy":         "⛅",
+    "Partly Cloudy":  "⛅",
+    "Rainy":          "🌧️",
+    "Windy":          "💨",
+    "Humid":          "🌫️",
+    "Hazy":           "🌫️",
 }
 
 SAMPLE_TEAMS = {
