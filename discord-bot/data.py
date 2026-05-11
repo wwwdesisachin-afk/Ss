@@ -99,6 +99,61 @@ COUNTRY_FLAGS = {
     "Ireland":     "🇮🇪",
 }
 
+VENUES = [
+    {"name": "Wankhede Stadium",         "city": "Mumbai",      "pitch": "Dry",       "weather": "Clear",   "temp": 32},
+    {"name": "Eden Gardens",             "city": "Kolkata",     "pitch": "Humid",     "weather": "Cloudy",  "temp": 29},
+    {"name": "Melbourne Cricket Ground", "city": "Melbourne",   "pitch": "Dry",       "weather": "Clear",   "temp": 27},
+    {"name": "Lords Cricket Ground",     "city": "London",      "pitch": "Overcast",  "weather": "Cloudy",  "temp": 17},
+    {"name": "The Oval",                 "city": "London",      "pitch": "Overcast",  "weather": "Cloudy",  "temp": 16},
+    {"name": "Headingley",               "city": "Leeds",       "pitch": "Green",     "weather": "Rainy",   "temp": 14},
+    {"name": "Gaddafi Stadium",          "city": "Lahore",      "pitch": "Dry",       "weather": "Clear",   "temp": 35},
+    {"name": "National Stadium",         "city": "Karachi",     "pitch": "Dry",       "weather": "Clear",   "temp": 36},
+    {"name": "Newlands",                 "city": "Cape Town",   "pitch": "Bouncy",    "weather": "Windy",   "temp": 22},
+    {"name": "SuperSport Park",          "city": "Centurion",   "pitch": "Bouncy",    "weather": "Clear",   "temp": 26},
+    {"name": "Sinhalese Sports Club",    "city": "Colombo",     "pitch": "Spinning",  "weather": "Humid",   "temp": 31},
+    {"name": "Shere Bangla Stadium",     "city": "Dhaka",       "pitch": "Spinning",  "weather": "Humid",   "temp": 30},
+    {"name": "Basin Reserve",            "city": "Wellington",  "pitch": "Green",     "weather": "Windy",   "temp": 15},
+    {"name": "Gabba",                    "city": "Brisbane",    "pitch": "Bouncy",    "weather": "Clear",   "temp": 29},
+    {"name": "SCG",                      "city": "Sydney",      "pitch": "Dry",       "weather": "Clear",   "temp": 26},
+    {"name": "M. Chinnaswamy Stadium",   "city": "Bangalore",   "pitch": "Spinning",  "weather": "Clear",   "temp": 24},
+    {"name": "Narendra Modi Stadium",    "city": "Ahmedabad",   "pitch": "Dry",       "weather": "Clear",   "temp": 33},
+    {"name": "Arun Jaitley Stadium",     "city": "Delhi",       "pitch": "Dry",       "weather": "Hazy",    "temp": 31},
+]
+
+UMPIRES = [
+    "Michael Gough",
+    "Richard Illingworth",
+    "Kumar Dharmasena",
+    "Marais Erasmus",
+    "Paul Reiffel",
+    "Rod Tucker",
+    "Chris Gaffaney",
+    "Aleem Dar",
+    "Nitin Menon",
+    "Joel Wilson",
+    "Ahsan Raza",
+    "Adrian Holdstock",
+]
+
+PITCH_EMOJI = {
+    "Dry":      "🏜️",
+    "Humid":    "💧",
+    "Bouncy":   "⬆️",
+    "Green":    "🌿",
+    "Overcast": "☁️",
+    "Spinning": "🌀",
+    "Hazy":     "🌫️",
+}
+
+WEATHER_EMOJI = {
+    "Clear":  "☀️",
+    "Cloudy": "⛅",
+    "Rainy":  "🌧️",
+    "Windy":  "💨",
+    "Humid":  "🌫️",
+    "Hazy":   "🌫️",
+}
+
 SAMPLE_TEAMS = {
     "India": {
         "name": "India",

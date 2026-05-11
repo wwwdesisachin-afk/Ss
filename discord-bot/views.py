@@ -5,14 +5,18 @@ import discord
 
 from game import GameState
 from logic import calculate_outcome
-from embeds import build_scoreboard_embed, build_result_embed, build_playing_xi_embed
+from embeds import build_scoreboard_embed, build_result_embed, build_playing_xi_embed, build_timeout_embed
 from commentary import build_ball_commentary
 from data import (
     TOSS_HEAD_EMOJI, TOSS_TAIL_EMOJI, TIMELINE_EMOJIS,
     BALL_SPEEDS, BATTING_SHOTS, BOWLING_DELIVERIES,
 )
 
+# channel_id → GameState
 active_games: dict[int, GameState] = {}
+
+# user_id → channel_id  (prevents a user playing in multiple channels simultaneously)
+user_active_games: dict[int, int] = {}
 
 
 # ---------------------------------------------------------------------------
@@ -21,6 +25,13 @@ active_games: dict[int, GameState] = {}
 
 def _timeline_emoji(outcome: str) -> str:
     return TIMELINE_EMOJIS.get(outcome, "•")
+
+
+def cleanup_game(channel_id: int, game: GameState):
+    """Remove game from both tracking dicts."""
+    active_games.pop(channel_id, None)
+    user_active_games.pop(game.challenger.id, None)
+    user_active_games.pop(game.opponent.id, None)
 
 
 async def _send_bowling_prompt(channel: discord.TextChannel, game: GameState):
@@ -80,8 +91,9 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
         if runs in (1, 3):
             game.rotate_strike()
 
-    # Remove batting buttons from the clicked message
-    await interaction.response.edit_message(view=None)
+    # Disable batting buttons on the clicked message (keep content intact)
+    await interaction.response.defer()
+    await interaction.message.edit(view=None)
 
     channel = interaction.channel
     embed = build_scoreboard_embed(game)
@@ -92,7 +104,7 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
             await _do_innings_break(channel, game, commentary, embed)
             return
         else:
-            active_games.pop(interaction.channel_id, None)
+            cleanup_game(interaction.channel_id, game)
             result_embed = build_result_embed(game)
             await channel.send(content=commentary, embed=result_embed)
             return
@@ -104,7 +116,7 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
             if game.innings == 1:
                 await _do_innings_break(channel, game, commentary, embed)
             else:
-                active_games.pop(interaction.channel_id, None)
+                cleanup_game(interaction.channel_id, game)
                 result_embed = build_result_embed(game)
                 await channel.send(content=commentary, embed=result_embed)
             return
@@ -126,7 +138,7 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
             if game.innings == 1:
                 await _do_innings_break(channel, game, commentary, embed)
             else:
-                active_games.pop(interaction.channel_id, None)
+                cleanup_game(interaction.channel_id, game)
                 result_embed = build_result_embed(game)
                 await channel.send(content=commentary, embed=result_embed)
             return
@@ -141,7 +153,7 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
         )
         return
 
-    # ── Continue: send new bowling prompt ─────────────────────────────────
+    # ── Continue: send commentary + new bowling prompt ────────────────────
     await channel.send(content=commentary, embed=embed)
     game.phase = "bowl_select"
     await _send_bowling_prompt(channel, game)
@@ -156,10 +168,7 @@ async def _do_innings_break(
     balls_in_match = game.overs * 6
     rrr_val = round((target / balls_in_match) * 6, 1) if balls_in_match > 0 else 0.0
 
-    # End of innings scoreboard
     await channel.send(content=commentary, embed=embed)
-
-    # Bold announcement banner
     await channel.send(
         content=(
             f"**⏸ Innings Break!**\n"
@@ -177,22 +186,43 @@ async def _do_innings_break(
 
 
 # ---------------------------------------------------------------------------
-# Accept / Decline
+# Accept / Decline  (30-second timeout)
 # ---------------------------------------------------------------------------
 
 class AcceptDeclineView(discord.ui.View):
     def __init__(self, game: GameState, channel_id: int):
-        super().__init__(timeout=120)
+        super().__init__(timeout=30)
         self.game = game
         self.channel_id = channel_id
+        self.message: discord.Message | None = None
+        self._resolved = False
+
+    async def on_timeout(self):
+        if self._resolved:
+            return
+        self._resolved = True
+        cleanup_game(self.channel_id, self.game)
+        if self.message:
+            try:
+                embed = build_timeout_embed(self.game)
+                await self.message.edit(
+                    content=f"{self.game.opponent.mention} did not respond in time.",
+                    embed=embed,
+                    view=None,
+                )
+            except Exception:
+                pass
 
     @discord.ui.button(label="Accept ✅", style=discord.ButtonStyle.green)
     async def accept(self, interaction: discord.Interaction, button: discord.ui.Button):
         if interaction.user.id != self.game.opponent.id:
             await interaction.response.send_message("This challenge isn't for you!", ephemeral=True)
             return
+        self._resolved = True
         self.game.phase = "toss"
-        await interaction.response.edit_message(view=None)
+        # Keep challenge message intact, just disable buttons
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
         view = TossView(self.game, self.channel_id)
         await interaction.followup.send(
             content=(
@@ -207,9 +237,12 @@ class AcceptDeclineView(discord.ui.View):
         if interaction.user.id != self.game.opponent.id:
             await interaction.response.send_message("This challenge isn't for you!", ephemeral=True)
             return
-        active_games.pop(self.channel_id, None)
-        await interaction.response.edit_message(
-            content=f"❌ **{self.game.opponent.display_name}** declined the match.", view=None
+        self._resolved = True
+        cleanup_game(self.channel_id, self.game)
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
+        await interaction.followup.send(
+            content=f"❌ **{self.game.opponent.display_name}** declined the match."
         )
 
 
@@ -240,16 +273,17 @@ class TossView(discord.ui.View):
         winner = self.game.challenger if won else self.game.opponent
         self.game.toss_winner_id = winner.id
         self.game.phase = "bat_or_bowl"
-        await interaction.response.edit_message(
-            content=(
-                f"{TOSS_HEAD_EMOJI if result == 'Head' else TOSS_TAIL_EMOJI} "
-                f"**{result}!** — **{winner.display_name}** wins the toss!"
-            ),
-            view=None,
-        )
+
+        # Disable toss buttons, keep message as-is, send result as new message
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
         view = BatBowlView(self.game, self.channel_id)
         await interaction.followup.send(
-            content=f"{winner.mention} — do you want to **Bat** or **Bowl**?",
+            content=(
+                f"{TOSS_HEAD_EMOJI if result == 'Head' else TOSS_TAIL_EMOJI} "
+                f"**{result}!** — **{winner.display_name}** wins the toss!\n\n"
+                f"{winner.mention} — do you want to **Bat** or **Bowl**?"
+            ),
             view=view,
         )
 
@@ -288,9 +322,10 @@ class BatBowlView(discord.ui.View):
         choice_txt = "bat" if bat_first else "bowl"
         bat_team = self.game.get_batting_team()
 
-        await interaction.response.edit_message(
-            content=f"**{interaction.user.display_name}** elected to **{choice_txt}** first!",
-            view=None,
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
+        await interaction.followup.send(
+            content=f"**{interaction.user.display_name}** elected to **{choice_txt}** first!"
         )
         xi_embed = build_playing_xi_embed(bat_team)
         self.game.phase = "select_striker"
@@ -303,12 +338,10 @@ class BatBowlView(discord.ui.View):
 
 
 # ---------------------------------------------------------------------------
-# Opener Selection  (single multi-pick → striker designate)
+# Opener Selection
 # ---------------------------------------------------------------------------
 
 class OpenerSelectView(discord.ui.View):
-    """Pick both openers in one dropdown (exactly 2 selections required)."""
-
     def __init__(self, game: GameState, channel_id: int):
         super().__init__(timeout=120)
         self.game = game
@@ -339,24 +372,22 @@ class OpenerSelectView(discord.ui.View):
         if interaction.user.id != self.game.batting_user_id:
             await interaction.response.send_message("Only the batting team selects!", ephemeral=True)
             return
-        names = interaction.data["values"]  # exactly 2
+        names = interaction.data["values"]
         players = [
             next(p for p in self.game.get_batting_team()["players"] if p["name"] == n)
             for n in names
         ]
-        # Store both; user will now pick which is Striker
         self.game._pending_openers = players
 
-        await interaction.response.edit_message(
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
+        await interaction.followup.send(
             content=f"✅ **{players[0]['name']}** & **{players[1]['name']}** selected — who takes strike?",
-            embed=None,
             view=StrikerDesignateView(self.game, self.channel_id, players),
         )
 
 
 class StrikerDesignateView(discord.ui.View):
-    """Two buttons: tap the player who will face the first ball."""
-
     def __init__(self, game: GameState, channel_id: int, players: list[dict]):
         super().__init__(timeout=120)
         self.game = game
@@ -383,14 +414,14 @@ class StrikerDesignateView(discord.ui.View):
             self.game.init_batsman_stats(non_striker)
             self.game.phase = "select_bowler"
 
-            await interaction.response.edit_message(
+            await interaction.response.defer()
+            await interaction.message.edit(view=None)
+            await interaction.followup.send(
                 content=(
                     f"🔴 **{striker['name']}** on strike  ·  "
                     f"**{non_striker['name']}** at non-striker end"
-                ),
-                view=None,
+                )
             )
-            # Opening pair announcement
             await interaction.followup.send(
                 content=(
                     f"**{striker['name']}** ({striker['ovr']}) and "
@@ -443,12 +474,9 @@ class BowlerSelectView(discord.ui.View):
         self.game.current_bowler = player
         self.game.init_bowler_stats(player)
         self.game.phase = "bowl_select"
-        await interaction.response.edit_message(
-            content=f"🎯 **{player['name']}** will bowl.",
-            embed=None,
-            view=None,
-        )
-        # "Comes into the attack" announcement
+
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
         await interaction.followup.send(
             content=f"**{player['name']}** ({player['ovr']}) comes into the attack"
         )
@@ -491,13 +519,9 @@ class BowlingView(discord.ui.View):
             self.game.pending_delivery = delivery
             self.game.phase = "bat_select"
 
-            # Remove bowling buttons, confirm delivery chosen
-            await interaction.response.edit_message(
-                content=f"**{self.game.current_bowler['name']}** : **{delivery}**",
-                embed=None,
-                view=None,
-            )
-            # Send batting prompt as new message
+            # Disable bowling buttons without changing the scoreboard embed
+            await interaction.response.defer()
+            await interaction.message.edit(view=None)
             view = BattingView(self.game, self.channel_id)
             await interaction.followup.send(
                 content=f"🏏 {self.game.batting_user.mention} — **{self.game.striker['name']}**, play your shot:",
@@ -576,12 +600,8 @@ class NextBatsmanView(discord.ui.View):
         self.game.init_batsman_stats(player)
         self.game.phase = "bowl_select"
 
-        await interaction.response.edit_message(
-            content=f"🏏 **{player['name']}** selected.",
-            embed=None,
-            view=None,
-        )
-        # "Comes to the crease" announcement
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
         await interaction.followup.send(
             content=f"**{player['name']}** ({player['ovr']}) comes to the crease"
         )
@@ -641,11 +661,8 @@ class NextBowlerView(discord.ui.View):
         self.game.init_bowler_stats(player)
         self.game.phase = "bowl_select"
 
-        await interaction.response.edit_message(
-            content=f"🎯 **{player['name']}** starts a new over.",
-            embed=None,
-            view=None,
-        )
+        await interaction.response.defer()
+        await interaction.message.edit(view=None)
         await interaction.followup.send(
             content=f"**{player['name']}** ({player['ovr']}) comes into the attack"
         )

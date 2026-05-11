@@ -42,6 +42,10 @@ class GameState:
         self.phase = "pending"
         self.game_message: discord.Message | None = None
 
+        # Match metadata
+        self.venue: dict | None = None
+        self.umpire: str = ""
+
     @property
     def batting_user(self) -> discord.Member:
         return self.challenger if self.batting_user_id == self.challenger.id else self.opponent
@@ -215,10 +219,7 @@ class GameState:
             winner = self.batting_user.display_name if self.innings == 2 else self.bowling_user.display_name
             return f"🏆 **{winner}** wins by **{w_rem} wicket{'s' if w_rem != 1 else ''}** ({b_rem} ball{'s' if b_rem != 1 else ''} remaining)!"
         elif t1 > t2:
-            loser_user = self.batting_user if self.innings == 2 else self.bowling_user
-            first_innings_runs = t1
-            second_innings_runs = t2
-            margin = first_innings_runs - second_innings_runs
+            margin = t1 - t2
             batting_first_user = self.bowling_user if self.innings == 2 else self.batting_user
             winner = batting_first_user.display_name
             return f"🏆 **{winner}** wins by **{margin} run{'s' if margin != 1 else ''}**!"
