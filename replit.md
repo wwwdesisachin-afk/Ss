@@ -1,45 +1,55 @@
-# [Project name]
+# Discord Cricket Game Bot
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Discord bot that runs a full ball-by-ball cricket match between two players in any Discord channel.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `python discord-bot/main.py` — run the Discord bot (managed via "Discord Cricket Bot" workflow)
+- Required env: `DISCORD_TOKEN` — Discord bot token (stored in Replit Secrets)
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- Python 3.11
+- discord.py 2.7+
+- aiohttp (for emoji sync from Discord CDN)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `discord-bot/main.py` — bot entry point, slash/prefix commands (`!cs`)
+- `discord-bot/game.py` — `GameState` class tracking all match state
+- `discord-bot/logic.py` — delivery vs shot matchup matrix and outcome calculation
+- `discord-bot/data.py` — team rosters, player stats, emoji constants
+- `discord-bot/views.py` — all Discord UI views (buttons, dropdowns) and game flow
+- `discord-bot/embeds.py` — scoreboard, playing XI, and result embeds
+- `discord-bot/commentary.py` — ball-by-ball commentary text builder
+- `discord-bot/emoji_sync.py` — syncs custom emojis to Application Emojis on startup
+
+## How to Play
+
+In any Discord channel the bot has access to:
+
+```
+!cs start @opponent <overs>   — challenge someone (1–50 overs, default 20)
+!cs cancel                    — cancel the active match
+!cs score                     — show current scoreboard
+!cs xi                        — show your playing XI
+```
+
+Match flow: Challenge → Accept → Toss → Bat/Bowl → Select Openers → Select Bowler → Ball-by-ball play
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+- All match state lives in `GameState` per channel, stored in `active_games` dict (in-memory)
+- Delivery × Shot matchup matrix in `logic.py` drives outcome probability (bat/wicket weights)
+- Custom animated emojis (4s, 6s, wickets, timeline) are synced as Application Emojis on startup so they work in any server
+- Token is read from `DISCORD_TOKEN` environment variable (Replit Secret)
 
 ## User preferences
 
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Bot token stored as `DISCORD_TOKEN` secret
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- `active_games` is in-memory only — games reset if the bot restarts
+- Bowler quota: max overs = `total_overs // 5` per bowler
+- The same bowler cannot bowl consecutive overs
