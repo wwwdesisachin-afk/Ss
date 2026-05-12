@@ -1,5 +1,6 @@
 
 from __future__ import annotations
+import io
 import os
 import random
 import discord
@@ -41,6 +42,32 @@ def cleanup_game(channel_id: int, game: GameState):
 
 def _banner_file() -> discord.File:
     return discord.File(BANNER_PATH, filename="match_banner.png")
+
+
+async def _send_bat_card(channel: discord.TextChannel, player: dict, owner_id: int):
+    """Generate and send a batting stat card image for a player."""
+    try:
+        import user_data as ud
+        from stat_card import generate_bat_card
+        stats = ud.get_player_stats(owner_id, player["name"])
+        img_bytes = generate_bat_card(player, stats["bat"])
+        fname = f"bat_{player['name'].replace(' ', '_')}.png"
+        await channel.send(file=discord.File(io.BytesIO(img_bytes), filename=fname))
+    except Exception as e:
+        print(f"[StatCard] bat card error: {e}")
+
+
+async def _send_bowl_card(channel: discord.TextChannel, player: dict, owner_id: int):
+    """Generate and send a bowling stat card image for a player."""
+    try:
+        import user_data as ud
+        from stat_card import generate_bowl_card
+        stats = ud.get_player_stats(owner_id, player["name"])
+        img_bytes = generate_bowl_card(player, stats["bowl"])
+        fname = f"bowl_{player['name'].replace(' ', '_')}.png"
+        await channel.send(file=discord.File(io.BytesIO(img_bytes), filename=fname))
+    except Exception as e:
+        print(f"[StatCard] bowl card error: {e}")
 
 
 async def _send_bowling_prompt(channel: discord.TextChannel, game: GameState):
@@ -108,6 +135,8 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
         if game.innings == 1:
             await _do_innings_break(channel, game, commentary, embed)
         else:
+            import user_data as _ud
+            _ud.update_match_stats(game)
             cleanup_game(interaction.channel_id, game)
             result_embed = build_result_embed(game)
             await channel.send(content=commentary, embed=result_embed)
@@ -119,6 +148,8 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
             if game.innings == 1:
                 await _do_innings_break(channel, game, commentary, embed)
             else:
+                import user_data as _ud
+                _ud.update_match_stats(game)
                 cleanup_game(interaction.channel_id, game)
                 result_embed = build_result_embed(game)
                 await channel.send(content=commentary, embed=result_embed)
@@ -273,9 +304,6 @@ class BuildXIView(discord.ui.View):
         import user_data as ud
         ud.save_xi(self.user_id, xi)
 
-        import os as _os
-        _bowl = _os.path.join(_os.path.dirname(__file__), "user_score_bowl.jpg")
-
         from embeds import build_myxi_embed
         embed = build_myxi_embed(interaction.user, xi)
         await interaction.response.defer()
@@ -283,7 +311,6 @@ class BuildXIView(discord.ui.View):
         await interaction.followup.send(
             content="✅ **Playing XI saved!** You're ready to play.",
             embed=embed,
-            file=discord.File(_bowl, filename="user_score_bowl.jpg"),
         )
 
 
@@ -523,6 +550,7 @@ class StrikerDesignateView(discord.ui.View):
             self.game.init_batsman_stats(non_striker)
             self.game.phase = "select_bowler"
 
+            channel = interaction.channel
             await interaction.response.defer()
             await interaction.message.edit(view=None)
             await interaction.followup.send(
@@ -531,6 +559,9 @@ class StrikerDesignateView(discord.ui.View):
                     f"**{non_striker['name']}** ({non_striker['ovr']}) are opening the batting"
                 )
             )
+            # Stat cards for both openers
+            await _send_bat_card(channel, striker, self.game.batting_user_id)
+            await _send_bat_card(channel, non_striker, self.game.batting_user_id)
             bowl_team = self.game.get_bowling_team()
             xi_embed = build_playing_xi_embed(bowl_team)
             view = BowlerSelectView(self.game, self.channel_id, self.game.get_available_bowlers())
@@ -583,6 +614,7 @@ class BowlerSelectView(discord.ui.View):
         await interaction.followup.send(
             content=f"**{player['name']}** ({player['ovr']}) comes into the attack"
         )
+        await _send_bowl_card(interaction.channel, player, self.game.bowling_user_id)
         embed = build_scoreboard_embed(self.game)
         view = BowlingView(self.game, self.channel_id)
         await interaction.followup.send(
@@ -746,6 +778,7 @@ class NextBatsmanView(discord.ui.View):
         await interaction.response.defer()
         await interaction.message.edit(view=None)
         await interaction.followup.send(content=f"🏏 **{player['name']}** comes in to bat")
+        await _send_bat_card(interaction.channel, player, self.game.batting_user_id)
         embed = build_scoreboard_embed(self.game)
         view = BowlingView(self.game, self.channel_id)
         await interaction.followup.send(
@@ -799,6 +832,7 @@ class NextBowlerView(discord.ui.View):
         await interaction.followup.send(
             content=f"**{player['name']}** ({player['ovr']}) will bowl the next over"
         )
+        await _send_bowl_card(interaction.channel, player, self.game.bowling_user_id)
         embed = build_scoreboard_embed(self.game)
         view = BowlingView(self.game, self.channel_id)
         await interaction.followup.send(

@@ -16,8 +16,6 @@ from emoji_sync import sync_emojis
 import user_data as ud
 
 _BOT_DIR = os.path.dirname(__file__)
-BAT_BANNER = os.path.join(_BOT_DIR, "user_score_bat.jpg")
-BOWL_BANNER = os.path.join(_BOT_DIR, "user_score_bowl.jpg")
 
 TOKEN = os.environ.get("DISCORD_TOKEN", "")
 
@@ -71,10 +69,7 @@ async def cs_debut(ctx: commands.Context):
         "Here's your **debut pack** — 11 cards to build your Playing XI!\n\n"
         "Use `!addxi` to select your XI from these cards before challenging anyone."
     )
-    await ctx.send(
-        embed=embed,
-        file=discord.File(BAT_BANNER, filename="user_score_bat.jpg"),
-    )
+    await ctx.send(embed=embed)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -97,14 +92,8 @@ async def myxi(ctx: commands.Context):
     cards_embed = build_cards_embed(ctx.author, cards)
     xi_embed = build_myxi_embed(ctx.author, xi)
 
-    await ctx.send(
-        embed=cards_embed,
-        file=discord.File(BAT_BANNER, filename="user_score_bat.jpg"),
-    )
-    await ctx.send(
-        embed=xi_embed,
-        file=discord.File(BOWL_BANNER, filename="user_score_bowl.jpg"),
-    )
+    await ctx.send(embed=cards_embed)
+    await ctx.send(embed=xi_embed)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -143,20 +132,12 @@ async def addxi(ctx: commands.Context):
 
     view = BuildXIView(ctx.author.id, cards)
 
-    prompt_embed = discord.Embed(
-        title=f"📋 Build Your Playing XI — {ctx.author.display_name}",
-        description=(
-            "Select players from each role dropdown below, then hit **✅ Save XI**.\n\n"
-            "**4 Batsmen · 1 WK · 2 All-Rounders · 4 Bowlers** = 11 players"
-        ),
-        color=discord.Color.from_rgb(255, 102, 0),
-    )
-    prompt_embed.set_image(url="attachment://user_score_bat.jpg")
-    prompt_embed.set_footer(text="CricStar • Your XI stays saved until you rebuild it")
-
     await ctx.send(
-        embed=prompt_embed,
-        file=discord.File(BAT_BANNER, filename="user_score_bat.jpg"),
+        content=(
+            f"**📋 Build your Playing XI, {ctx.author.display_name}!**\n"
+            f"Select from each role dropdown, then hit **✅ Save XI**.\n"
+            f"Required: **4 Batsmen · 1 WK · 2 All-Rounders · 4 Bowlers** = 11 players"
+        ),
         view=view,
     )
 

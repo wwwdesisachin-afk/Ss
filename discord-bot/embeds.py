@@ -35,8 +35,6 @@ def build_cards_embed(user: discord.Member, cards: list[dict]) -> discord.Embed:
         title=f"🃏 {user.display_name}'s Cards",
         color=discord.Color.from_rgb(255, 102, 0),
     )
-    embed.set_image(url="attachment://user_score_bat.jpg")
-
     if not cards:
         embed.description = "You have no cards yet. Use `!cs debut` to get your starter pack!"
         return embed
@@ -76,7 +74,6 @@ def build_myxi_embed(user: discord.Member, xi: list[dict]) -> discord.Embed:
             description="You haven't set your XI yet. Use `!addxi` to build it from your cards.",
             color=discord.Color.orange(),
         )
-        embed.set_image(url="attachment://user_score_bowl.jpg")
         return embed
 
     from players import count_by_role, validate_xi
@@ -90,7 +87,6 @@ def build_myxi_embed(user: discord.Member, xi: list[dict]) -> discord.Embed:
         description=f"OVR: **{total_ovr}** • CHEM: **{chem}** {'✅ Ready' if not err else f'❌ {err}'}",
         color=discord.Color.from_rgb(255, 102, 0) if not err else discord.Color.red(),
     )
-    embed.set_image(url="attachment://user_score_bowl.jpg")
     embed.add_field(
         name="\u200b",
         value="`Card | Player             | OVR | BAT | BOWL | Country`",
