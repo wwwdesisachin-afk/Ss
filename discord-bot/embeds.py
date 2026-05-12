@@ -167,14 +167,13 @@ def build_match_info_embed(game: GameState) -> discord.Embed:
     max_per_bowler = max(1, game.overs // 5)
     embed = discord.Embed(color=discord.Color.from_rgb(0, 180, 60))
     embed.add_field(
-        name=f"{game.overs} overs set",
+        name=f"The battle is set to begin",
         value=(
-            f"*Note : All matches have 10 wickets a side*\n\n"
-            f"**Match rewards**\n"
-            f"Winner: 800 🪙 & Loser : 400 🪙\n\n"
-            f"**Overs per bowler**\n"
-            f"Maximum {max_per_bowler} over(s) per bowler\n\n"
-            f"Toss coming up"
+            f"Each side gets all **10 wickets** to fight till the end.\n\n"
+            f"**Format**\n"
+            f"{game.overs} overs · Maximum {max_per_bowler} over(s) per bowler\n\n"
+            f"*Crowd is waiting. Teams are prepared.*\n\n"
+            f"**Toss coming up in a few moments.**"
         ),
         inline=False,
     )
