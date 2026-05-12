@@ -3,3 +3,11 @@
 
 # No need to store the pnpm store twice.
 .local
+
+# Uploaded reference assets — not needed in deploys
+attached_assets
+
+# Python bytecode
+**/__pycache__
+**/*.pyc
+**/*.pyo

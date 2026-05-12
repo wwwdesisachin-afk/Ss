@@ -47,3 +47,10 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+
+# Uploaded reference assets (screenshots, zips — not source code)
+attached_assets/
+
+# Python bytecode
+__pycache__/
+*.py[cod]
