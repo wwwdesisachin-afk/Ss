@@ -142,13 +142,21 @@ async def addxi(ctx: commands.Context):
         return
 
     view = BuildXIView(ctx.author.id, cards)
-    await ctx.send(
-        content=(
-            f"**📋 Build your Playing XI, {ctx.author.display_name}!**\n"
-            f"Select players from each role using the dropdowns below.\n"
-            f"Required: **4 Batsmen · 1 WK · 2 All-Rounders · 4 Bowlers** = 11 players total\n"
-            f"Click **✅ Save XI** when done."
+
+    prompt_embed = discord.Embed(
+        title=f"📋 Build Your Playing XI — {ctx.author.display_name}",
+        description=(
+            "Select players from each role dropdown below, then hit **✅ Save XI**.\n\n"
+            "**4 Batsmen · 1 WK · 2 All-Rounders · 4 Bowlers** = 11 players"
         ),
+        color=discord.Color.from_rgb(255, 102, 0),
+    )
+    prompt_embed.set_image(url="attachment://user_score_bat.jpg")
+    prompt_embed.set_footer(text="CricStar • Your XI stays saved until you rebuild it")
+
+    await ctx.send(
+        embed=prompt_embed,
+        file=discord.File(BAT_BANNER, filename="user_score_bat.jpg"),
         view=view,
     )
 

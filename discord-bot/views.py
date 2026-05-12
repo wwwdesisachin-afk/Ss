@@ -273,6 +273,9 @@ class BuildXIView(discord.ui.View):
         import user_data as ud
         ud.save_xi(self.user_id, xi)
 
+        import os as _os
+        _bowl = _os.path.join(_os.path.dirname(__file__), "user_score_bowl.jpg")
+
         from embeds import build_myxi_embed
         embed = build_myxi_embed(interaction.user, xi)
         await interaction.response.defer()
@@ -280,6 +283,7 @@ class BuildXIView(discord.ui.View):
         await interaction.followup.send(
             content="✅ **Playing XI saved!** You're ready to play.",
             embed=embed,
+            file=discord.File(_bowl, filename="user_score_bowl.jpg"),
         )
 
 

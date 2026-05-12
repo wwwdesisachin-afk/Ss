@@ -112,7 +112,118 @@
         "card": "\ud83e\udd47"
       }
     ],
-    "xi": [],
+    "xi": [
+      {
+        "name": "Finn Allen",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 22,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Lorcan Tucker",
+        "country": "Ireland",
+        "ovr": 76,
+        "bat": 78,
+        "bowl": 18,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Riyan Parag",
+        "country": "India",
+        "ovr": 77,
+        "bat": 78,
+        "bowl": 45,
+        "bowling_type": "Leg Spin",
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Dawid Malan",
+        "country": "England",
+        "ovr": 78,
+        "bat": 80,
+        "bowl": 25,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Joshua Da Silva",
+        "country": "West Indies",
+        "ovr": 75,
+        "bat": 77,
+        "bowl": 12,
+        "bowling_type": null,
+        "role": "WK",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Cameron Green",
+        "country": "Australia",
+        "ovr": 79,
+        "bat": 78,
+        "bowl": 80,
+        "bowling_type": "Fast",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Mohammad Nabi",
+        "country": "Afghanistan",
+        "ovr": 79,
+        "bat": 72,
+        "bowl": 80,
+        "bowling_type": "Off Spin",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Adam Zampa",
+        "country": "Australia",
+        "ovr": 79,
+        "bat": 28,
+        "bowl": 84,
+        "bowling_type": "Leg Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Olly Stone",
+        "country": "England",
+        "ovr": 76,
+        "bat": 18,
+        "bowl": 78,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Lungi Ngidi",
+        "country": "South Africa",
+        "ovr": 78,
+        "bat": 18,
+        "bowl": 82,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Shaheen Afridi",
+        "country": "Pakistan",
+        "ovr": 80,
+        "bat": 24,
+        "bowl": 88,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd47"
+      }
+    ],
     "debut_done": true
   },
   "1199014228871360595": {
@@ -344,7 +455,118 @@
         "card": "\ud83e\udd48"
       }
     ],
-    "xi": [],
+    "xi": [
+      {
+        "name": "Finn Allen",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 22,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Devon Conway",
+        "country": "New Zealand",
+        "ovr": 81,
+        "bat": 84,
+        "bowl": 18,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd47"
+      },
+      {
+        "name": "Rinku Singh",
+        "country": "India",
+        "ovr": 79,
+        "bat": 81,
+        "bowl": 30,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Jake Fraser-McGurk",
+        "country": "Australia",
+        "ovr": 80,
+        "bat": 82,
+        "bowl": 38,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd47"
+      },
+      {
+        "name": "Devon Conway",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 16,
+        "bowling_type": null,
+        "role": "WK",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Michael Bracewell",
+        "country": "New Zealand",
+        "ovr": 78,
+        "bat": 74,
+        "bowl": 78,
+        "bowling_type": "Off Spin",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Daryl Mitchell",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 78,
+        "bowl": 72,
+        "bowling_type": "Fast",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Mark Wood",
+        "country": "England",
+        "ovr": 79,
+        "bat": 22,
+        "bowl": 85,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Dushmantha Chameera",
+        "country": "Sri Lanka",
+        "ovr": 78,
+        "bat": 22,
+        "bowl": 81,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Mohammed Siraj",
+        "country": "India",
+        "ovr": 78,
+        "bat": 25,
+        "bowl": 82,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Josh Hazlewood",
+        "country": "Australia",
+        "ovr": 79,
+        "bat": 22,
+        "bowl": 85,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      }
+    ],
     "debut_done": true
   }
 }
