@@ -44,13 +44,16 @@ def _banner_file() -> discord.File:
     return discord.File(BANNER_PATH, filename="match_banner.png")
 
 
+import asyncio as _asyncio
+
 async def _send_bat_card(channel: discord.TextChannel, player: dict, owner_id: int):
-    """Generate and send a batting stat card image for a player."""
+    """Generate and send a batting stat card image for a player (non-blocking)."""
     try:
         import user_data as ud
         from stat_card import generate_bat_card
         stats = ud.get_player_stats(owner_id, player["name"])
-        img_bytes = generate_bat_card(player, stats["bat"])
+        loop = _asyncio.get_event_loop()
+        img_bytes = await loop.run_in_executor(None, generate_bat_card, player, stats["bat"])
         fname = f"bat_{player['name'].replace(' ', '_')}.png"
         await channel.send(file=discord.File(io.BytesIO(img_bytes), filename=fname))
     except Exception as e:
@@ -58,12 +61,13 @@ async def _send_bat_card(channel: discord.TextChannel, player: dict, owner_id: i
 
 
 async def _send_bowl_card(channel: discord.TextChannel, player: dict, owner_id: int):
-    """Generate and send a bowling stat card image for a player."""
+    """Generate and send a bowling stat card image for a player (non-blocking)."""
     try:
         import user_data as ud
         from stat_card import generate_bowl_card
         stats = ud.get_player_stats(owner_id, player["name"])
-        img_bytes = generate_bowl_card(player, stats["bowl"])
+        loop = _asyncio.get_event_loop()
+        img_bytes = await loop.run_in_executor(None, generate_bowl_card, player, stats["bowl"])
         fname = f"bowl_{player['name'].replace(' ', '_')}.png"
         await channel.send(file=discord.File(io.BytesIO(img_bytes), filename=fname))
     except Exception as e:
@@ -72,9 +76,13 @@ async def _send_bowl_card(channel: discord.TextChannel, player: dict, owner_id: 
 
 async def _send_bowling_prompt(channel: discord.TextChannel, game: GameState):
     embed = build_scoreboard_embed(game)
-    view = BowlingView(game, channel.id)
+    bowling_type = game.current_bowler["bowling_type"] if game.current_bowler else "Fast"
+    if bowling_type == "Fast":
+        view = FastBowlingView(game, channel.id)
+    else:
+        view = BowlingView(game, channel.id)
     await channel.send(
-        content=f"Click to choose delivery type {game.bowling_user.mention}",
+        content=f"Choose your delivery {game.bowling_user.mention}",
         embed=embed,
         view=view,
     )
@@ -90,7 +98,8 @@ async def _process_delivery(interaction: discord.Interaction, game: GameState, s
         bowler["ovr"], striker["ovr"],
     )
 
-    speed_range = BALL_SPEEDS.get(delivery, (100, 130))
+    speed_key = game.pending_delivery_style or delivery
+    speed_range = BALL_SPEEDS.get(speed_key, BALL_SPEEDS.get(delivery, (100, 130)))
     speed = random.uniform(*speed_range)
 
     commentary = build_ball_commentary(
@@ -625,7 +634,104 @@ class BowlerSelectView(discord.ui.View):
 
 
 # ---------------------------------------------------------------------------
-# Bowling Buttons
+# Fast Bowling — two-step selection (type → variation)
+# ---------------------------------------------------------------------------
+
+_FAST_TYPE     = ["Outswing", "Inswing", "Fast", "Slow"]
+_FAST_VAR      = ["Yorker", "Bouncer", "Cutter", "Good"]
+_FAST_TYPE_STY = {
+    "Outswing": discord.ButtonStyle.primary,
+    "Inswing":  discord.ButtonStyle.secondary,
+    "Fast":     discord.ButtonStyle.danger,
+    "Slow":     discord.ButtonStyle.success,
+}
+_FAST_VAR_STY  = {
+    "Yorker":  discord.ButtonStyle.danger,
+    "Bouncer": discord.ButtonStyle.danger,
+    "Cutter":  discord.ButtonStyle.success,
+    "Good":    discord.ButtonStyle.primary,
+}
+_CUTTER_LOGIC  = {"Cutter": "Slow"}
+
+
+class FastBowlingView(discord.ui.View):
+    """Step 1: bowler picks delivery type (row 0). Variation row is disabled."""
+
+    def __init__(self, game: GameState, channel_id: int):
+        super().__init__(timeout=120)
+        self.game = game
+        self.channel_id = channel_id
+        for label in _FAST_TYPE:
+            btn = discord.ui.Button(
+                label=label, style=_FAST_TYPE_STY[label], row=0,
+                custom_id=f"ftype_{label}",
+            )
+            btn.callback = self._make_cb(label)
+            self.add_item(btn)
+        for label in _FAST_VAR:
+            self.add_item(discord.ui.Button(
+                label=label, style=_FAST_VAR_STY[label], row=1,
+                disabled=True, custom_id=f"fvar_dis_{label}",
+            ))
+
+    def _make_cb(self, style: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id != self.game.bowling_user_id:
+                await interaction.response.send_message("It's not your turn to bowl!", ephemeral=True)
+                return
+            self.game.pending_delivery_style = style
+            step2 = FastBowlingStep2View(self.game, self.channel_id, style)
+            await interaction.response.edit_message(
+                content=f"**{style}** — now pick your line {self.game.bowling_user.mention}:",
+                view=step2,
+            )
+        return callback
+
+
+class FastBowlingStep2View(discord.ui.View):
+    """Step 2: bowler picks variation (row 1). Type row is locked."""
+
+    def __init__(self, game: GameState, channel_id: int, chosen_type: str):
+        super().__init__(timeout=120)
+        self.game = game
+        self.channel_id = channel_id
+        self.chosen_type = chosen_type
+        for label in _FAST_TYPE:
+            sty = discord.ButtonStyle.success if label == chosen_type else discord.ButtonStyle.secondary
+            self.add_item(discord.ui.Button(
+                label=label, style=sty, row=0, disabled=True,
+                custom_id=f"ftype_lock_{label}",
+            ))
+        for label in _FAST_VAR:
+            btn = discord.ui.Button(
+                label=label, style=_FAST_VAR_STY[label], row=1,
+                custom_id=f"fvar2_{label}",
+            )
+            btn.callback = self._make_cb(label)
+            self.add_item(btn)
+
+    def _make_cb(self, variation: str):
+        async def callback(interaction: discord.Interaction):
+            if interaction.user.id != self.game.bowling_user_id:
+                await interaction.response.send_message("It's not your turn to bowl!", ephemeral=True)
+                return
+            logic_delivery = _CUTTER_LOGIC.get(variation, variation)
+            self.game.pending_delivery = logic_delivery
+            style_label = self.game.pending_delivery_style or ""
+            ball_desc = BALL_DESCRIPTIONS.get(logic_delivery, variation.lower())
+            full_desc = f"{style_label.lower()} {ball_desc}".strip()
+            await interaction.response.defer()
+            await interaction.message.edit(view=None)
+            view = BattingView(self.game, self.channel_id)
+            await interaction.followup.send(
+                content=f"A {full_desc} is coming {self.game.batting_user.mention}",
+                view=view,
+            )
+        return callback
+
+
+# ---------------------------------------------------------------------------
+# Bowling Buttons  (spin bowlers)
 # ---------------------------------------------------------------------------
 
 _DELIVERY_STYLE = {

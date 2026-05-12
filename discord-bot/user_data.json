@@ -568,5 +568,233 @@
       }
     ],
     "debut_done": true
+  },
+  "1434609486403997718": {
+    "cards": [
+      {
+        "name": "Jake Fraser-McGurk",
+        "country": "Australia",
+        "ovr": 80,
+        "bat": 82,
+        "bowl": 38,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd47"
+      },
+      {
+        "name": "Pathum Nissanka",
+        "country": "Sri Lanka",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 25,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Travis Head",
+        "country": "Australia",
+        "ovr": 82,
+        "bat": 85,
+        "bowl": 50,
+        "bowling_type": "Off Spin",
+        "role": "Batter",
+        "card": "\ud83e\udd47"
+      },
+      {
+        "name": "Finn Allen",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 22,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Matthew Wade",
+        "country": "Australia",
+        "ovr": 78,
+        "bat": 80,
+        "bowl": 15,
+        "bowling_type": null,
+        "role": "WK",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Wiaan Mulder",
+        "country": "South Africa",
+        "ovr": 78,
+        "bat": 72,
+        "bowl": 78,
+        "bowling_type": "Fast",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Daryl Mitchell",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 78,
+        "bowl": 72,
+        "bowling_type": "Fast",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Brydon Carse",
+        "country": "England",
+        "ovr": 77,
+        "bat": 24,
+        "bowl": 79,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Adil Rashid",
+        "country": "England",
+        "ovr": 79,
+        "bat": 30,
+        "bowl": 83,
+        "bowling_type": "Leg Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Sajid Khan",
+        "country": "Pakistan",
+        "ovr": 77,
+        "bat": 18,
+        "bowl": 80,
+        "bowling_type": "Off Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Matthew Forde",
+        "country": "West Indies",
+        "ovr": 76,
+        "bat": 20,
+        "bowl": 78,
+        "bowling_type": "Off Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      }
+    ],
+    "xi": [
+      {
+        "name": "Jake Fraser-McGurk",
+        "country": "Australia",
+        "ovr": 80,
+        "bat": 82,
+        "bowl": 38,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd47"
+      },
+      {
+        "name": "Pathum Nissanka",
+        "country": "Sri Lanka",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 25,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Travis Head",
+        "country": "Australia",
+        "ovr": 82,
+        "bat": 85,
+        "bowl": 50,
+        "bowling_type": "Off Spin",
+        "role": "Batter",
+        "card": "\ud83e\udd47"
+      },
+      {
+        "name": "Finn Allen",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 82,
+        "bowl": 22,
+        "bowling_type": null,
+        "role": "Batter",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Matthew Wade",
+        "country": "Australia",
+        "ovr": 78,
+        "bat": 80,
+        "bowl": 15,
+        "bowling_type": null,
+        "role": "WK",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Wiaan Mulder",
+        "country": "South Africa",
+        "ovr": 78,
+        "bat": 72,
+        "bowl": 78,
+        "bowling_type": "Fast",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Daryl Mitchell",
+        "country": "New Zealand",
+        "ovr": 79,
+        "bat": 78,
+        "bowl": 72,
+        "bowling_type": "Fast",
+        "role": "All-Rounder",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Brydon Carse",
+        "country": "England",
+        "ovr": 77,
+        "bat": 24,
+        "bowl": 79,
+        "bowling_type": "Fast",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Adil Rashid",
+        "country": "England",
+        "ovr": 79,
+        "bat": 30,
+        "bowl": 83,
+        "bowling_type": "Leg Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Sajid Khan",
+        "country": "Pakistan",
+        "ovr": 77,
+        "bat": 18,
+        "bowl": 80,
+        "bowling_type": "Off Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      },
+      {
+        "name": "Matthew Forde",
+        "country": "West Indies",
+        "ovr": 76,
+        "bat": 20,
+        "bowl": 78,
+        "bowling_type": "Off Spin",
+        "role": "Bowler",
+        "card": "\ud83e\udd48"
+      }
+    ],
+    "debut_done": true,
+    "player_stats": {}
   }
 }

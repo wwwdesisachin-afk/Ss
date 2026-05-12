@@ -1,6 +1,6 @@
 
-TOSS_HEAD_EMOJI = "<:emoji_:1482453280679264319>"
-TOSS_TAIL_EMOJI = "<:emoji_:1482453206205464658>"
+TOSS_HEAD_EMOJI = "🟡"
+TOSS_TAIL_EMOJI = "⚫"
 
 TIMELINE_EMOJIS = {
     "0":    "<:cs_dot:1503331248754659462>",
@@ -31,6 +31,7 @@ BALL_SPEEDS = {
     "Good":        (124, 140),
     "Full":        (126, 140),
     "Yorker":      (138, 150),
+    "Cutter":      (115, 130),
     # Spin
     "Off Break":   (85, 98),
     "Doosra":      (88, 100),
@@ -54,6 +55,7 @@ BALL_DESCRIPTIONS = {
     "Good":        "good length delivery",
     "Full":        "full delivery",
     "Yorker":      "toe-crushing yorker",
+    "Cutter":      "off-cutter",
     # Spin
     "Off Break":   "off-break",
     "Doosra":      "doosra",

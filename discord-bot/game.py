@@ -35,6 +35,7 @@ class GameState:
 
         self.timeline: list[str] = []
         self.pending_delivery: str | None = None
+        self.pending_delivery_style: str | None = None
 
         self.current_over_balls = 0
         self.current_over_runs = 0

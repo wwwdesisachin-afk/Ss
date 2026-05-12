@@ -59,7 +59,7 @@ def build_cards_embed(user: discord.Member, cards: list[dict]) -> discord.Embed:
             )
         embed.add_field(name=f"{label} ({len(players)})", value="\n".join(lines), inline=False)
 
-    embed.set_footer(text=f"CricStar • Total cards: {len(cards)} | Use !addxi to build your XI")
+    embed.set_footer(text=f"Total cards: {len(cards)} | Use !addxi to build your XI")
     return embed
 
 
@@ -125,7 +125,7 @@ def build_myxi_embed(user: discord.Member, xi: list[dict]) -> discord.Embed:
 
 def build_match_start_embed(game: GameState, t1: dict, t2: dict, found: bool = False) -> discord.Embed:
     embed = discord.Embed(
-        title="Cricket Guru Match 🏏",
+        title="Cricket Star 🏏",
         color=discord.Color.from_rgb(0, 200, 80) if found else discord.Color.from_rgb(30, 100, 200),
     )
     embed.add_field(
@@ -185,7 +185,7 @@ def build_match_info_embed(game: GameState) -> discord.Embed:
 # ---------------------------------------------------------------------------
 
 def build_timeout_embed(game: GameState) -> discord.Embed:
-    embed = discord.Embed(title="Cricket Guru Match 🏏", color=discord.Color.red())
+    embed = discord.Embed(title="Cricket Star 🏏", color=discord.Color.red())
     t1 = game.teams.get(game.challenger.id, {})
     t2 = game.teams.get(game.opponent.id, {})
     embed.add_field(

@@ -29,14 +29,13 @@ COUNTRY_ABBREV = {
 # ──────────────────────────────────────────────────────────────────────────────
 
 def _bg_gradient(img: Image.Image):
-    px = img.load()
+    # Build a 1-row gradient then scale — ~200× faster than pixel-by-pixel
+    row = Image.new("RGB", (W, 1))
+    draw = ImageDraw.Draw(row)
     for x in range(W):
         t = x / W
-        r = int(10  + t * 14)    # 0x0a → 0x18
-        g = int(18  + t * 22)    # 0x12 → 0x28
-        b = int(65  + t * 50)    # 0x41 → 0x73
-        for y in range(H):
-            px[x, y] = (r, g, b)
+        draw.point((x, 0), fill=(int(10 + t * 14), int(18 + t * 22), int(65 + t * 50)))
+    img.paste(row.resize((W, H), Image.NEAREST))
 
 
 def _draw_left_section(draw: ImageDraw.ImageDraw):
@@ -69,17 +68,22 @@ def _draw_left_section(draw: ImageDraw.ImageDraw):
     draw.line([(cx, cy), (cx-12, cy+26)], fill=(255, 255, 255), width=3)
 
 
+_FONT_CACHE: tuple | None = None
+
 def _load_fonts() -> tuple:
+    global _FONT_CACHE
+    if _FONT_CACHE is not None:
+        return _FONT_CACHE
     try:
         f_name  = ImageFont.truetype(_BOLD, 46)
-        f_season= ImageFont.truetype(_REG,  14)
         f_label = ImageFont.truetype(_BOLD, 14)
         f_value = ImageFont.truetype(_BOLD, 29)
         f_ctry  = ImageFont.truetype(_BOLD, 17)
     except Exception:
         fb = ImageFont.load_default()
-        f_name = f_season = f_label = f_value = f_ctry = fb
-    return f_name, f_season, f_label, f_value, f_ctry
+        f_name = f_label = f_value = f_ctry = fb
+    _FONT_CACHE = (f_name, f_label, f_value, f_ctry)
+    return _FONT_CACHE
 
 
 def _make_card(player: dict, labels: list[str], values: list[str]) -> bytes:
@@ -88,14 +92,11 @@ def _make_card(player: dict, labels: list[str], values: list[str]) -> bytes:
     draw = ImageDraw.Draw(img)
     _draw_left_section(draw)
 
-    f_name, f_season, f_label, f_value, f_ctry = _load_fonts()
+    f_name, f_label, f_value, f_ctry = _load_fonts()
 
     # Player name
     name_text = player["name"].upper()
     draw.text((180, 16), name_text, font=f_name, fill=(255, 255, 255))
-
-    # Season label
-    draw.text((460, 22), "CRICKET GURU SEASON 5", font=f_season, fill=(160, 180, 220))
 
     # Country abbreviation (top-right, yellow)
     abbr = COUNTRY_ABBREV.get(player.get("country", ""), player.get("country", "")[:3].upper())
